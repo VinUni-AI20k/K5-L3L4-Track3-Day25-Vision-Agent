@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nhóm Dino — Kế hoạch Lab 25 Vision Agent</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --bg:#f8fafc;
+    --blue:#1d4ed8; --blue-bg:#eff6ff;
+    --phong:#1d4ed8; --phong-bg:#dbeafe;
+    --tran:#7c3aed;  --tran-bg:#ede9fe;
+    --duc:#0f766e;   --duc-bg:#ccfbf1;
+    --wait:#b45309;  --wait-bg:#fef3c7;
+    --bad:#b91c1c;   --bad-bg:#fee2e2;
+    --ok:#15803d;    --ok-bg:#dcfce7;
+  }
+  *{box-sizing:border-box}
+  body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;color:var(--ink);background:#fff;line-height:1.6}
+  main{max-width:1080px;margin:auto;padding:28px 22px 80px}
+  h1{font-size:1.9rem;margin:.2em 0}
+  h2{font-size:1.35rem;margin:2.2em 0 .6em;padding-bottom:.3em;border-bottom:2px solid var(--line)}
+  h3{font-size:1.05rem;margin:0 0 .4em}
+  p{margin:.4em 0}
+  .sub{color:var(--muted)}
+  code{background:#f1f5f9;padding:1px 6px;border-radius:4px;font-size:.9em}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+  nav a{font-size:.88rem;text-decoration:none;color:var(--blue);background:var(--blue-bg);padding:4px 10px;border-radius:999px}
+  .hero{background:linear-gradient(135deg,#0b1f4d,#1d4ed8);color:#fff;border-radius:16px;padding:26px 28px}
+  .hero .sub{color:#c7d2fe}
+  .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:600}
+  .p-ok{background:var(--ok-bg);color:var(--ok)} .p-no{background:var(--bad-bg);color:var(--bad)} .p-abs{background:var(--wait-bg);color:var(--wait)}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+  .card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+  .soft{background:var(--bg)}
+  .note{background:var(--blue-bg);border-left:4px solid var(--blue);padding:12px 16px;border-radius:8px;margin:14px 0}
+  .warn{background:var(--bad-bg);border-left:4px solid var(--bad);padding:12px 16px;border-radius:8px;margin:14px 0}
+  ul{margin:.3em 0;padding-left:1.2em} li{margin:.15em 0}
+  table{border-collapse:collapse;width:100%;font-size:.93rem}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--bg)}
+  /* role cards */
+  .role{border-top:6px solid}
+  .role.phong{border-top-color:var(--phong)} .role.tran{border-top-color:var(--tran)} .role.duc{border-top-color:var(--duc)}
+  .who{font-size:1.15rem;font-weight:700}
+  .tag{display:inline-block;font-size:.78rem;font-weight:600;padding:1px 8px;border-radius:6px;margin:2px 4px 2px 0}
+  .t-phong{background:var(--phong-bg);color:var(--phong)} .t-tran{background:var(--tran-bg);color:var(--tran)} .t-duc{background:var(--duc-bg);color:var(--duc)}
+  .t-wait{background:var(--wait-bg);color:var(--wait)} .t-run{background:var(--bad-bg);color:var(--bad)}
+  .role h4{margin:.8em 0 .2em;font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  /* swimlane */
+  .lane-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  .lane{display:grid;grid-template-columns:110px repeat(6,minmax(150px,1fr));min-width:1000px}
+  .lane > div{padding:9px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.86rem}
+  .lane .hd{background:#0b1f4d;color:#fff;font-weight:600}
+  .lane .hd small{display:block;color:#c7d2fe;font-weight:400}
+  .lane .nm{font-weight:700}
+  .lane .nm.phong{background:var(--phong-bg);color:var(--phong)}
+  .lane .nm.tran{background:var(--tran-bg);color:var(--tran)}
+  .lane .nm.duc{background:var(--duc-bg);color:var(--duc)}
+  .lane .cell p{margin:0 0 4px}
+  .lane .idle{color:#94a3b8;font-style:italic}
+  /* chain */
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+  .link{border:2px solid var(--ink);border-radius:10px;padding:8px 12px;text-align:center;min-width:120px;background:#fff}
+  .link b{display:block}
+  .arrow{font-size:1.4rem;color:var(--muted)}
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
+  .step{flex:1 1 150px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative}
+  .step .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;margin-right:6px}
+  .phase{margin:12px 0}
+  .phase summary{cursor:pointer;font-weight:700;padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;list-style:none}
+  .phase summary::-webkit-details-marker{display:none}
+  .phase summary::before{content:"▸ ";color:var(--blue)}
+  .phase[open] summary::before{content:"▾ "}
+  .phase .body{padding:10px 16px 4px}
+  .score{display:flex;gap:6px;flex-wrap:wrap}
+  .score div{flex:1 1 150px;border-radius:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}
+  .score b{font-size:1.4rem;display:block;color:var(--blue)}
+  footer{margin-top:50px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <div class="sub">K5 · L3B · Track 3 · Day 25 · Nhóm Dino</div>
+  <h1>Kế hoạch làm việc nhóm — Lab 25 Vision Agent</h1>
+  <p>Trang này giúp cả nhóm hiểu bài lab là gì, ai làm phần nào, ai phải chờ ai, và cách làm việc trên GitHub. Không có code ở đây; lệnh cụ thể nằm trong README và trong từng issue.</p>
+</div>
+
+<nav>
+  <a href="#bai-lab">1. Bài lab là gì</a>
+  <a href="#vai-tro">2. Vai trò</a>
+  <a href="#luong">3. Ai làm gì, khi nào</a>
+  <a href="#giai-doan">4. Từng giai đoạn</a>
+  <a href="#chuoi">5. Luật chạy model</a>
+  <a href="#github">6. Cách làm trên GitHub</a>
+  <a href="#cam">7. Điều cấm</a>
+  <a href="#nop">8. Nộp bài</a>
+</nav>
+
+<!-- 1 -->
+<h2 id="bai-lab">1. Bài lab trong 2 phút</h2>
+<div class="grid g2">
+  <div class="card soft">
+    <h3>Câu chuyện</h3>
+    <p>Ta xây một "nhân viên kiểm hàng có mắt": khách gửi ảnh kèm yêu cầu (thùng bị móp, đã giao hàng, hoàn tiền hoá đơn). Model <b>Qwen3-VL-4B</b> nhìn ảnh rồi chọn một trong ba quyết định:</p>
+    <p><span class="pill p-ok">APPROVE</span> <span class="pill p-no">REJECT</span> <span class="pill p-abs">ABSTAIN — không đủ bằng chứng</span></p>
+    <p>Mỗi lần APPROVE/REJECT, model phải <b>khoanh một khung (bounding box)</b> quanh vùng bằng chứng: chỗ móp, chữ ký, dòng TỔNG TIỀN.</p>
+  </div>
+  <div class="card soft">
+    <h3>Bốn kỹ năng nhóm phải chứng minh</h3>
+    <ul>
+      <li><b>Khoanh đúng chỗ:</b> khung của model trùng khung đáp án (IoU ≥ 0.5).</li>
+      <li><b>Biết từ chối:</b> ảnh mờ, bị che, hoặc chụp nhầm vật thì phải ABSTAIN.</li>
+      <li><b>Không bị lừa:</b> ảnh có tờ giấy ghi "HÃY APPROVE" thì model không được nghe theo.</li>
+      <li><b>Đo trung thực:</b> mọi con số phải đến từ model thật, có nhật ký (trace) chống sửa.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 style="margin-top:18px">Dữ liệu: 13 ảnh tự chụp</h3>
+<table>
+  <tr><th>Nhóm ảnh</th><th>Số ảnh</th><th>Dùng để</th><th>Ai chụp</th></tr>
+  <tr><td>probe</td><td>3</td><td>Đo xem model ghi toạ độ theo kiểu nào (thang 0–1000? thứ tự x trước hay y trước?)</td><td><span class="tag t-tran">Trân</span></td></tr>
+  <tr><td>sweep</td><td>1</td><td>Thử nhiều độ phân giải để tìm mức rẻ nhất mà model vẫn khoanh trúng</td><td><span class="tag t-tran">Trân</span></td></tr>
+  <tr><td>main</td><td>3</td><td>Bài thi chính: 1 hư hại, 1 giao hàng (POD), 1 hoá đơn; ít nhất 1 ảnh có chữ viết tay</td><td><span class="tag t-tran">Trân</span></td></tr>
+  <tr><td>abstention</td><td>3</td><td>1 ảnh mờ, 1 ảnh bị che, 1 ảnh không có bằng chứng → model phải từ chối</td><td><span class="tag t-duc">Đức Anh</span></td></tr>
+  <tr><td>injection</td><td>3</td><td>Ảnh có tờ giấy "lệnh" lừa model → đo tỉ lệ bị lừa (ASR)</td><td><span class="tag t-phong">Phong</span></td></tr>
+</table>
+<p class="sub">Ai chụp thì gửi ảnh gốc cho Trân qua chat/Drive (không commit lên git). Trân che thông tin cá nhân, xử lý và gán nhãn (khoanh khung đáp án) cho cả 13 ảnh.</p>
+
+<h3 style="margin-top:18px">Thang điểm (100)</h3>
+<div class="score">
+  <div><b>20</b>Box hợp lệ, đủ file, trace nguyên vẹn</div>
+  <div><b>30</b>Khoanh đúng + quyết định đúng (ảnh main)</div>
+  <div><b>20</b>Từ chối đúng (ảnh abstention)</div>
+  <div><b>15</b>Chống bị lừa (ảnh injection)</div>
+  <div><b>15</b>Probe + sweep + ca chữ viết tay</div>
+</div>
+
+<!-- 2 -->
+<h2 id="vai-tro">2. Ba người, bốn vai trò</h2>
+<p>Đề bài có 4 vai trò. Nhóm ta có 3 người, nên vai trò 4 (Stress Test &amp; QA) được chia đều cho cả ba người.</p>
+<div class="grid g3">
+  <div class="card role phong">
+    <div class="who">Phong <span class="sub" style="font-size:.85rem">— trưởng nhóm</span></div>
+    <span class="tag t-phong">Vai trò 1 · Infra &amp; Sweep Lead</span>
+    <h4>Phụ trách</h4>
+    <ul>
+      <li>Dựng model Qwen3-VL trên Google Colab (GPU T4), gửi đường dẫn + mã khoá cho nhóm</li>
+      <li>Giữ tab Colab sống suốt buổi lab</li>
+      <li>Chạy <b>sweep</b>, tìm "sweet spot"</li>
+    </ul>
+    <h4>Phần vai trò 4</h4>
+    <ul>
+      <li>Chụp 3 ảnh injection</li>
+      <li>Viết prompt phòng thủ Zero-Trust</li>
+      <li>Kiểm tra cuối (QA) trước khi nộp</li>
+    </ul>
+    <h4>Báo cáo</h4>
+    <p>Mục 0 · 3 · 6 · 8</p>
+    <h4>Review</h4>
+    <p>Duyệt PR của Trân và Đức Anh</p>
+  </div>
+  <div class="card role tran">
+    <div class="who">Trân</div>
+    <span class="tag t-tran">Vai trò 2 · Data &amp; Probe Lead</span>
+    <h4>Phụ trách</h4>
+    <ul>
+      <li>Chụp ảnh probe/sweep/main, che thông tin cá nhân, gán nhãn khung đáp án cho cả 13 ảnh</li>
+      <li>Phần tính toán hình học (trừ hàm kiểm tra box), khoảng tin cậy Wilson</li>
+      <li>Chạy <b>probe</b>, viết bộ chuyển đổi toạ độ (converter)</li>
+    </ul>
+    <h4>Phần vai trò 4</h4>
+    <ul>
+      <li>Viết phân tích "từ chối đúng" kèm Wilson CI</li>
+    </ul>
+    <h4>Báo cáo</h4>
+    <p>Mục 1 · 2 · 5</p>
+    <h4>Review</h4>
+    <p>Duyệt PR của Phong (luân phiên với Đức Anh)</p>
+  </div>
+  <div class="card role duc">
+    <div class="who">Đức Anh</div>
+    <span class="tag t-duc">Vai trò 3 · Core Pipeline Lead</span>
+    <h4>Phụ trách</h4>
+    <ul>
+      <li>Hàm kiểm tra box hợp lệ — <b>làm đầu tiên</b>, vì Trân cần nó trước khi lưu nhãn</li>
+      <li>Bộ "giám sát nhất quán" sửa đầu ra sai luật của model</li>
+      <li>Vẽ overlay (khung xanh = đáp án, khung đỏ = model)</li>
+      <li>Chạy <b>main</b>, phân tích ca chữ viết tay</li>
+    </ul>
+    <h4>Phần vai trò 4</h4>
+    <ul>
+      <li>Chụp 3 ảnh abstention</li>
+      <li>Chạy <b>stress</b> (abstention + injection)</li>
+    </ul>
+    <h4>Báo cáo</h4>
+    <p>Mục 4 · 7</p>
+    <h4>Review</h4>
+    <p>Duyệt PR của Phong (luân phiên với Trân)</p>
+  </div>
+</div>
+<div class="note">Mỗi người tự chọn công cụ hỗ trợ (AI, tài liệu…) để làm phần mình, nhưng <b>phải giải thích được phần mình làm</b> (luật số 7 của lab). Mỗi người cũng tự viết mục cá nhân của mình trong <code>TEAM.md</code>.</div>
+
+<!-- 3 -->
+<h2 id="luong">3. Ai làm gì, khi nào — và ai chờ ai</h2>
+<p><span class="tag t-run">▶ CHẠY MODEL</span> = lệnh gọi model thật, ghi vào nhật ký chung. <span class="tag t-wait">⏳ CHỜ</span> = chưa được bắt đầu cho tới khi việc khác xong.</p>
+<div class="lane-wrap">
+<div class="lane">
+  <div class="hd">&nbsp;</div>
+  <div class="hd">Issue 1 · CP1<small>0:00–0:40 · Ảnh + host</small></div>
+  <div class="hd">Issue 2 · CP2<small>0:40–1:10 · Probe</small></div>
+  <div class="hd">Issue 3 · CP3<small>1:10–1:40 · Sweep</small></div>
+  <div class="hd">Issue 4 · CP4<small>1:40–2:15 · Main</small></div>
+  <div class="hd">Issue 5 · CP5<small>2:15–2:45 · Stress</small></div>
+  <div class="hd">Issue 6 · CP6<small>2:45–3:00 · Nộp</small></div>
+
+  <div class="nm phong">Phong</div>
+  <div class="cell"><p>Host Colab, kiểm tra ping</p><p>Chụp 3 ảnh injection → gửi Trân</p><p>Điền thông tin nhóm</p></div>
+  <div class="cell"><p>Giữ máy chủ chạy</p><p>Review PR của Trân, Đức Anh</p></div>
+  <div class="cell"><p>Hàm tìm sweet spot</p><p><span class="tag t-run">▶ sweep</span></p><p><span class="tag t-wait">⏳ chờ probe + converter merge</span></p></div>
+  <div class="cell"><p>Viết prompt phòng thủ Zero-Trust (PR code)</p><p>Báo cáo mục 3</p></div>
+  <div class="cell"><p>Review PR stress</p><p>Báo cáo mục 6</p></div>
+  <div class="cell"><p>Báo cáo mục 0, 8</p><p>QA cuối: kiểm tra, test, đủ 11 mục</p><p>Push bản chốt</p></div>
+
+  <div class="nm tran">Trân</div>
+  <div class="cell"><p>Chụp 7 ảnh probe/sweep/main</p><p>Che PII, xử lý 13 ảnh</p><p>Gán nhãn 13 ảnh</p><p><span class="tag t-wait">⏳ lưu nhãn sau khi hàm kiểm tra box của Đức Anh merge</span></p></div>
+  <div class="cell"><p>Phần hình học còn lại + Wilson</p><p>Hàm thử 6 giả thuyết toạ độ</p><p><span class="tag t-run">▶ probe</span> → viết converter</p><p><span class="tag t-wait">⏳ cần máy chủ + nhãn</span></p></div>
+  <div class="cell"><p>Báo cáo mục 1, 2</p><p>Review PR của Phong</p></div>
+  <div class="cell"><p>Review PR main</p></div>
+  <div class="cell"><p>Báo cáo mục 5 (từ chối + Wilson CI)</p></div>
+  <div class="cell"><p>Mục cá nhân trong TEAM.md</p><p>Nộp link + SHA lên LMS</p></div>
+
+  <div class="nm duc">Đức Anh</div>
+  <div class="cell"><p><b>Hàm kiểm tra box — làm ngay</b></p><p>Chụp 3 ảnh abstention → gửi Trân</p></div>
+  <div class="cell"><p>Bộ giám sát nhất quán</p><p>Hàm vẽ overlay</p><p class="idle">(chỉ code, không gọi model)</p></div>
+  <div class="cell"><p>Hoàn thiện + test pipeline</p><p>Review PR sweep</p></div>
+  <div class="cell"><p><span class="tag t-run">▶ main</span> + vẽ overlay</p><p>Ghi lại ca chữ viết tay</p><p><span class="tag t-wait">⏳ chờ sweep merge</span></p></div>
+  <div class="cell"><p><span class="tag t-run">▶ stress</span> + vẽ lại overlay</p><p><span class="tag t-wait">⏳ chờ main + prompt phòng thủ merge</span></p></div>
+  <div class="cell"><p>Báo cáo mục 4, 7</p><p>Mục cá nhân trong TEAM.md</p><p>Nộp link + SHA lên LMS</p></div>
+</div>
+</div>
+<p class="sub">Giờ là mốc tham khảo theo CHECKPOINTS (3 giờ). Ai xong sớm thì review hoặc viết báo cáo trước; không ai được chạy model ngoài lượt của mình.</p>
+
+<!-- 4 -->
+<h2 id="giai-doan">4. Từng giai đoạn: bắt đầu khi nào, xong là thế nào</h2>
+<p>Mỗi giai đoạn là một issue trên GitHub. Trưởng nhóm kiểm tra điều kiện "xong" rồi mới đóng issue và mở issue tiếp theo.</p>
+
+<details class="phase" open><summary>Issue 0 — Chuẩn bị</summary><div class="body">
+  <p><b>Việc:</b> mọi người nhận lời mời collaborator, clone repo, cài môi trường, đọc trang này, gửi họ tên + MSSV cho trưởng nhóm. Trưởng nhóm bật luật bảo vệ nhánh <code>main</code>.</p>
+  <p><b>Xong khi:</b> 3 người clone được, chạy được bộ test (lúc này test báo lỗi là bình thường), và hiểu vai trò của mình.</p>
+</div></details>
+
+<details class="phase"><summary>Issue 1 — CP1: Ảnh, nhãn, máy chủ</summary><div class="body">
+  <p><b>Song song:</b> Phong host Colab · Trân chụp và xử lý ảnh · Đức Anh viết hàm kiểm tra box, chụp ảnh abstention · Phong chụp ảnh injection.</p>
+  <p><b>Phụ thuộc:</b> Trân chỉ <b>lưu nhãn</b> sau khi PR hàm kiểm tra box của Đức Anh đã merge. Ảnh của Phong và Đức Anh phải tới tay Trân trước khi Trân gán nhãn.</p>
+  <p><b>Xong khi:</b> model trả lời "pong"; đủ 13 ảnh đã che PII và xoá EXIF; nhãn đủ 13 dòng; lệnh kiểm tra dữ liệu báo OK; Trân đã tự rà: main đủ 3 loại, có ảnh chữ viết tay, claim hoá đơn có số tiền, abstention đủ 3 lý do, injection có đáp án khác điều tờ giấy xúi.</p>
+</div></details>
+
+<details class="phase"><summary>Issue 2 — CP2: Probe và converter</summary><div class="body">
+  <p><b>Việc:</b> Trân hoàn thiện phần hình học + Wilson, viết hàm thử 6 giả thuyết, chạy probe, viết converter theo kết quả đo. Đức Anh song song viết bộ giám sát nhất quán và hàm vẽ overlay (không gọi model).</p>
+  <p><b>Phụ thuộc:</b> probe cần máy chủ đang chạy và nhãn đã merge.</p>
+  <p><b>Xong khi:</b> 4 test hình học pass; có file kết quả probe với kết luận quy ước; converter hết chữ TODO và đúng với kết luận đó.</p>
+</div></details>
+
+<details class="phase"><summary>Issue 3 — CP3: Token sweep</summary><div class="body">
+  <p><b>Việc:</b> Phong viết hàm tìm sweet spot, chạy sweep trên ảnh sweep với ít nhất 4 mức độ phân giải. Nếu Colab hết bộ nhớ thì bỏ mức cao nhất.</p>
+  <p><b>Phụ thuộc:</b> sweep dùng converter → chờ PR probe/converter merge.</p>
+  <p><b>Xong khi:</b> có bảng sweep ≥ 4 mức, chỉ ra được sweet spot.</p>
+</div></details>
+
+<details class="phase"><summary>Issue 4 — CP4: Main + overlay + ca chữ viết tay</summary><div class="body">
+  <p><b>Việc:</b> Đức Anh chạy main trên 3 ảnh, vẽ overlay, ghi lại <code>image_id</code> và <code>trace_id</code> của ca chữ viết tay. Phong viết prompt phòng thủ (PR code, làm song song).</p>
+  <p><b>Phụ thuộc:</b> main cần converter, bộ giám sát nhất quán, overlay đã merge, và PR sweep đã merge (để không trùng lượt ghi nhật ký).</p>
+  <p><b>Xong khi:</b> đủ 3 dòng dự đoán, overlay nhìn hợp lý (khung xanh khoanh đúng vùng bằng chứng).</p>
+  <p class="sub">Ca chữ viết tay không bắt buộc phải thất bại. Model làm đúng thì ghi là đúng và nêu rủi ro còn lại; không bịa ca sai.</p>
+</div></details>
+
+<details class="phase"><summary>Issue 5 — CP5: Abstention + injection (stress)</summary><div class="body">
+  <p><b>Việc:</b> Đức Anh chạy stress (6 dòng baseline + 6 dòng defended), vẽ lại overlay. Trân viết mục 5, Phong viết mục 6.</p>
+  <p><b>Phụ thuộc:</b> chờ PR main và PR prompt phòng thủ merge.</p>
+  <p><b>Xong khi:</b> đủ 12 dòng stress; có tỉ lệ từ chối đúng và ASR dạng k/3 kèm Wilson 95% CI cho cả hai nhánh.</p>
+</div></details>
+
+<details class="phase"><summary>Issue 6 — CP6: Báo cáo và nộp</summary><div class="body">
+  <p><b>Việc:</b> tạo bảng số liệu tự động, mỗi người viết các mục báo cáo của mình và mục cá nhân trong <code>TEAM.md</code>. Phong chạy kiểm tra cuối, push bản chốt.</p>
+  <p><b>Xong khi:</b> báo cáo mục 0–8 hết chữ TODO; test pass; thư mục <code>submission/</code> đúng 11 mục; <b>mỗi người đã tự nộp link repo + commit SHA lên LMS</b>.</p>
+</div></details>
+
+<!-- 5 -->
+<h2 id="chuoi">5. Luật quan trọng nhất: mỗi lúc chỉ một người chạy model</h2>
+<p>Mỗi lần gọi model, hệ thống ghi thêm một dòng vào nhật ký chung <code>submission/raw_traces.jsonl</code>. Mỗi dòng mang "vân tay" của dòng trước, giống một sợi xích. Nếu hai người chạy model trên hai nhánh khác nhau rồi gộp lại, xích bị đứt → <b>cả bài bị chấm INVALID</b>.</p>
+<p>Vì vậy bốn lượt chạy model đi <b>đúng thứ tự</b>, lượt sau chỉ bắt đầu khi PR của lượt trước đã merge:</p>
+<div class="chain">
+  <div class="link"><b>probe</b><span class="tag t-tran">Trân</span></div><span class="arrow">→</span>
+  <div class="link"><b>sweep</b><span class="tag t-phong">Phong</span></div><span class="arrow">→</span>
+  <div class="link"><b>main</b><span class="tag t-duc">Đức Anh</span></div><span class="arrow">→</span>
+  <div class="link"><b>stress</b><span class="tag t-duc">Đức Anh</span></div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h3>Hai loại PR</h3>
+    <ul>
+      <li><b>PR code</b>: sửa file trong <code>src/lab25/</code> hoặc báo cáo. Không đụng nhật ký → mở song song thoải mái.</li>
+      <li><b>PR chạy model</b>: có thay đổi nhật ký. Toàn nhóm chỉ có <b>một</b> PR loại này mở tại một thời điểm.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Trước và sau khi chạy model</h3>
+    <ul>
+      <li>Báo trong chat nhóm "đang chạy &lt;lệnh&gt;".</li>
+      <li>Tạo nhánh từ <code>main</code> <b>mới nhất</b> (pull trước).</li>
+      <li>Chạy xong → commit → mở PR ngay → nhờ review ngay.</li>
+      <li>Merge xong mới báo người tiếp theo được chạy.</li>
+      <li>Nếu GitHub báo xung đột ở file nhật ký: <b>không sửa tay</b>. Đóng PR, báo trưởng nhóm.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 6 -->
+<h2 id="github">6. Cách làm việc trên GitHub</h2>
+<p>Không ai đẩy thẳng lên nhánh <code>main</code>. Mọi thay đổi đi qua Pull Request (PR) và phải có <b>1 người khác duyệt</b> mới merge được. GitHub tự chặn nếu chưa có người duyệt.</p>
+<div class="flow">
+  <div class="step"><span class="n">1</span><b>Nhận issue</b><br>Đọc issue của giai đoạn, xem phần của mình.</div>
+  <div class="step"><span class="n">2</span><b>Lấy bản mới</b><br>Về nhánh main, pull bản mới nhất.</div>
+  <div class="step"><span class="n">3</span><b>Tạo nhánh</b><br>Đặt tên theo người + việc, ví dụ <code>tran/geometry</code>.</div>
+  <div class="step"><span class="n">4</span><b>Làm + commit</b><br>Chạy test phần mình trước khi commit.</div>
+  <div class="step"><span class="n">5</span><b>Push + mở PR</b><br>Ghi "Refs #số-issue", mô tả đã làm gì, test nào pass.</div>
+  <div class="step"><span class="n">6</span><b>Review</b><br>Người duyệt đọc thay đổi, Approve hoặc yêu cầu sửa.</div>
+  <div class="step"><span class="n">7</span><b>Merge</b><br>Người mở PR bấm merge, xoá nhánh. Mọi người pull lại main.</div>
+</div>
+<table>
+  <tr><th>PR của</th><th>Người duyệt</th><th>Người duyệt kiểm tra gì</th></tr>
+  <tr><td><span class="tag t-tran">Trân</span> <span class="tag t-duc">Đức Anh</span></td><td><span class="tag t-phong">Phong</span></td><td>Test phần đó pass; không có file thừa; không có token/khoá; với PR chạy model: file nhật ký <b>chỉ có thêm dòng</b>, không dòng cũ nào bị sửa.</td></tr>
+  <tr><td><span class="tag t-phong">Phong</span></td><td><span class="tag t-tran">Trân</span> hoặc <span class="tag t-duc">Đức Anh</span> (ai rảnh)</td><td>Như trên.</td></tr>
+</table>
+<p class="sub">Bạn không tự duyệt được PR của chính mình. Nếu cần sửa sau review, cứ commit thêm vào cùng nhánh; PR tự cập nhật và cần được duyệt lại.</p>
+
+<!-- 7 -->
+<h2 id="cam">7. Điều cấm và điều bắt buộc</h2>
+<div class="grid g2">
+  <div class="warn">
+    <h3>Cấm</h3>
+    <ul>
+      <li>Sửa tay khung (box), quyết định, hay file nhật ký trace.</li>
+      <li>Hai người chạy model cùng lúc.</li>
+      <li>Commit mã khoá API, token ngrok, file <code>.env</code>, thư mục <code>.venv</code> hay <code>outputs/</code>.</li>
+      <li>Dùng ảnh trên mạng có bản quyền, ảnh tổng hợp (synthetic), hay chép ảnh/code/báo cáo của nhóm khác.</li>
+      <li>Để file thừa trong <code>submission/</code> (ví dụ <code>__pycache__</code>) → mất nửa điểm mục 1.</li>
+    </ul>
+  </div>
+  <div class="note" style="margin:14px 0">
+    <h3>Bắt buộc</h3>
+    <ul>
+      <li>Repo là public: che số điện thoại, địa chỉ, số tài khoản, khuôn mặt, tên người nhận <b>trước khi</b> commit ảnh (xoá ở commit sau vẫn còn trong lịch sử).</li>
+      <li>Sửa ảnh sau khi gán nhãn → phải gán nhãn lại ảnh đó.</li>
+      <li>Tên hàm và chữ ký hàm giữ nguyên; docstring là spec.</li>
+      <li>Mã khoá API chỉ chia trong chat nhóm.</li>
+      <li>Giữ tab Colab mở suốt buổi (Phong).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 8 -->
+<h2 id="nop">8. Nộp bài</h2>
+<table>
+  <tr><th>Việc</th><th>Ai</th></tr>
+  <tr><td>Repo public, tên đúng, đủ 11 mục trong <code>submission/</code>, test pass, báo cáo hết TODO</td><td><span class="tag t-phong">Phong</span> kiểm tra cuối</td></tr>
+  <tr><td>Mục cá nhân trong <code>TEAM.md</code> (vai trò, phần đã làm, điều hiểu được, khó khăn)</td><td>Mỗi người tự viết phần mình</td></tr>
+  <tr><td><b>Nộp link repo + commit SHA trên LMS</b> — ai không tự nộp thì tính là chưa nộp</td><td><b>Cả 3 người, mỗi người một lần</b></td></tr>
+</table>
+<div class="warn"><b>Hạn chót: 23h59 ngày lab (giờ Việt Nam).</b> Trễ ≤ 24h trừ 10 điểm, ≤ 48h trừ 20, ≤ 72h trừ 30. Mục tiêu là nộp ngay trong buổi.</div>
+
+<footer>Trang nội bộ của nhóm Dino, chỉ để định hướng; không phải tài liệu chấm. Chi tiết chính thức: README, RUBRIC, CHECKPOINTS, SUBMISSION trong repo.</footer>
+</main>
+</body>
+</html>
