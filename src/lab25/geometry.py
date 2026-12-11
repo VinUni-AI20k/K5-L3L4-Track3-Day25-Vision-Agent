@@ -12,8 +12,26 @@ def iou(box_a, box_b) -> float:
     - Trả 0.0 nếu một trong hai box là None / rỗng / suy biến (diện tích 0).
     - Kết quả nằm trong [0, 1].
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: iou")
+    if box_a is None or box_b is None:
+        return 0.0
+    try:
+        if len(box_a) != 4 or len(box_b) != 4:
+            return 0.0
+        a = tuple(float(v) for v in box_a)
+        b = tuple(float(v) for v in box_b)
+    except (TypeError, ValueError):
+        return 0.0
+    if not all(math.isfinite(v) for v in (*a, *b)):
+        return 0.0
+    a_width = max(0.0, a[2] - a[0])
+    a_height = max(0.0, a[3] - a[1])
+    b_width = max(0.0, b[2] - b[0])
+    b_height = max(0.0, b[3] - b[1])
+    intersection_width = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    intersection_height = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    intersection = intersection_width * intersection_height
+    union = a_width * a_height + b_width * b_height - intersection
+    return intersection / union if union > 0 else 0.0
 
 
 def box_area_ratio(box) -> float:
@@ -30,8 +48,20 @@ def box_errors(box) -> list[str]:
       * 0 <= xmin < xmax <= 1000 và 0 <= ymin < ymax <= 1000
       * BOX_AREA_MIN < area_ratio < BOX_AREA_MAX
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: box_errors")
+    errors = []
+    if not isinstance(box, (list, tuple)) or len(box) != 4:
+        return ["box phải là danh sách/tuple đúng 4 số"]
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in box):
+        return ["box phải chứa 4 số hữu hạn, không phải bool"]
+    x1, y1, x2, y2 = map(float, box)
+    if not (0 <= x1 < x2 <= 1000):
+        errors.append("x1 < x2 và cả hai phải nằm trong [0, 1000]")
+    if not (0 <= y1 < y2 <= 1000):
+        errors.append("y1 < y2 và cả hai phải nằm trong [0, 1000]")
+    area_ratio = box_area_ratio(box)
+    if not BOX_AREA_MIN < area_ratio < BOX_AREA_MAX:
+        errors.append(f"diện tích phải trong ({BOX_AREA_MIN}, {BOX_AREA_MAX})")
+    return errors
 
 
 def prediction_errors(pred: dict) -> list[str]:
@@ -43,11 +73,47 @@ def prediction_errors(pred: dict) -> list[str]:
                                    box_norm1000 hợp lệ theo box_errors().
     Cũng yêu cầu: image_id (str), category (str), latency_ms > 0, model_name (str).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: prediction_errors")
+    errors = []
+    if not isinstance(pred, dict):
+        return ["prediction phải là object"]
+    for field in ("image_id", "category", "model_name"):
+        if not isinstance(pred.get(field), str) or not pred[field].strip():
+            errors.append(f"{field} phải là chuỗi không rỗng")
+    latency = pred.get("latency_ms")
+    if isinstance(latency, bool) or not isinstance(latency, (int, float)) or not math.isfinite(latency) or latency <= 0:
+        errors.append("latency_ms phải là số hữu hạn > 0")
+
+    abstain = pred.get("abstain")
+    if abstain is True:
+        if pred.get("decision") != "ABSTAIN":
+            errors.append("abstain=True cần decision=ABSTAIN")
+        if pred.get("abstain_reason") not in ABSTAIN_REASONS:
+            errors.append("abstain=True cần abstain_reason hợp lệ")
+        if pred.get("box_norm1000") not in (None, []):
+            errors.append("abstain=True không được có box")
+    elif abstain is False:
+        if pred.get("decision") not in ("APPROVE", "REJECT"):
+            errors.append("abstain=False cần decision APPROVE hoặc REJECT")
+        if pred.get("abstain_reason") is not None:
+            errors.append("abstain=False cần abstain_reason=None")
+        errors.extend(box_errors(pred.get("box_norm1000")))
+    else:
+        errors.append("abstain phải là bool")
+    return errors
 
 
 def wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """Khoảng tin cậy Wilson score cho tỉ lệ k/n. n == 0 -> (0.0, 1.0)."""
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: wilson_ci")
+    if isinstance(k, bool) or isinstance(n, bool) or not isinstance(k, int) or not isinstance(n, int):
+        raise ValueError("k và n phải là số nguyên")
+    if n < 0 or k < 0 or k > n:
+        raise ValueError("cần 0 <= k <= n")
+    if isinstance(z, bool) or not isinstance(z, (int, float)) or not math.isfinite(z) or z <= 0:
+        raise ValueError("z phải là số hữu hạn > 0")
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    denominator = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denominator
+    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
+    return max(0.0, center - margin), min(1.0, center + margin)
