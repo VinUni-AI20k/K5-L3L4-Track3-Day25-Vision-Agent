@@ -14,7 +14,7 @@
 | 1 | Trịnh Tuấn Phong | 2A202603781 | Infra & Sweep Lead (trưởng nhóm) | Host Qwen3-VL-4B trên Colab T4 + ngrok; `sweep.find_sweet_spot`, chạy token sweep; review PR, push bản chốt. Báo cáo mục 0, 3 |
 | 2 | Lý Hà Trân Trân | 2A202603968 | Data & Probe Lead | Ảnh probe/sweep/main, che PII và gán nhãn gold cho 13 ảnh; `geometry.py` (`iou`, `prediction_errors`, `wilson_ci`); `probe.py`, chạy probe, `converter.py`. Báo cáo mục 1, 2 |
 | 3 | Cung Đức Anh | 2A202603814 | Core Pipeline Lead | `geometry.box_errors`; `pipeline.enforce_consistency`; `overlay.py`; chạy main + overlays, ca chữ viết tay. Báo cáo mục 4, 7 |
-| 4 | TODO (Khánh tự điền) | TODO | Stress Test & QA Lead | 3 ảnh abstention + 3 ảnh injection; `DEFENDED_SYSTEM_PROMPT`; chạy stress + overlays; rà checklist nộp bài. Báo cáo mục 5, 6, 8 |
+| 4 | Triệu Quốc Khánh | 2A202603749 | Stress Test & QA Lead | 3 ảnh abstention + 3 ảnh injection; `DEFENDED_SYSTEM_PROMPT`; chạy stress + overlays; rà checklist nộp bài. Báo cáo mục 5, 6, 8 |
 
 Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
 
