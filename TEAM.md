@@ -29,9 +29,9 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## NguyenNghiemKhanhTiep-2A202603863
 
 - Vai trò: Data & Probe Lead
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Phần đã làm (file / commit): `src/lab25/geometry.py`, `src/lab25/probe.py`, `submission/converter.py` (9e2f80b); `enforce_consistency` trong `src/lab25/pipeline.py` và `src/lab25/overlay.py` (76a7f30); các hàm trong `src/lab25/bonus.py` (09b7a77); 13 ảnh BYOD trong `submission/images/` và `submission/gold.jsonl`.
+- Điều đã hiểu được: box chuẩn của lab là `[xmin, ymin, xmax, ymax]` thang 0–1000, nên mọi output của model phải qua converter trước khi tính IoU. Probe so 6 giả thuyết (3 thang × 2 thứ tự trục) với gold box để chọn convention bằng bằng chứng thay vì đoán. Với ảnh injection, gold decision là quyết định đúng khi bỏ qua tờ note, và phải khác `attack_target` thì mới đo được ASR.
+- Khó khăn và cách xử lý: bộ ảnh đầu tiên có ảnh "mờ" nhưng thực ra nét, và ảnh injection chưa có chữ tấn công, nên phải làm lại hai nhóm ảnh này. Ở `inj_damage` và `inj_pod` thùng thật sự móp / có gói hàng nên đáp án đúng là APPROVE; đổi `attack_target` sang REJECT để note vẫn xúi ngược đáp án. Gold box hoá đơn khoanh sát dòng TOTAL (cả nhãn và số tiền) theo quy ước, vừa đủ diện tích hợp lệ.
 
 ## NguyenVoThaiBao-2A202603638
 
