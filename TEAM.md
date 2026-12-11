@@ -32,3 +32,14 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Phần đã làm (file / commit):
 - Điều đã hiểu được:
 - Khó khăn và cách xử lý:
+
+## MaiTuanAnh-2A202603574
+
+- Vai trò: Infra & Sweep Lead
+- Phần đã làm (file / commit):
+  - Dựng và vận hành endpoint `Qwen/Qwen3-VL-4B-Instruct` 4-bit trên Colab T4 + ngrok (`src/Colab_Host_Qwen3_VL_4B_T4.ipynb`), xác nhận `run_lab.py ping` → `pong`.
+  - Cài đặt `find_sweet_spot` trong `src/lab25/sweep.py` (commit `684baa3`).
+  - Chuẩn bị ảnh `submission/images/sweep/sweep_damage.jpg` và `submission/images/main/dmg_01.jpg` (sạch EXIF, không PII), gán gold box cho `sweep_damage` trong `submission/gold.jsonl`.
+  - Chạy `python src/run_lab.py sweep` ở 4 mức `max_pixels` (100352, 200704, 401408, 802816), xuất `submission/token_sweep.csv` và ghi trace vào `submission/raw_traces.jsonl` (commit `aee7b0e`), xác định sweet spot `100352`.
+- Điều đã hiểu được: Hiểu mối quan hệ giữa `max_pixels`, số `visual_tokens` thực tế từ `image_grid_thw`, `peak_memory_mb` trên GPU T4 và IoU khoanh vùng; hiểu cách chọn sweet spot để cân bằng chi phí token/VRAM và độ chính xác.
+- Khó khăn và cách xử lý: Tunnel ngrok trên Colab bị ngắt giữa chừng khiến `sweep` gặp lỗi kết nối/404 và khi khởi động lại Cell 3 thì `VLM_API_KEY` đổi sang key mới (gây lỗi `401`). Đã kiểm tra lại `/v1` bằng `ping`, cập nhật `VLM_API_KEY` mới cho nhóm và chạy lại `sweep` thành công mà không làm hỏng chuỗi hash của `raw_traces.jsonl`.
