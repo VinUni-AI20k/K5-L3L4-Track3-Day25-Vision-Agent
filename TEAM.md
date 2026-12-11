@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Nguyễn Võ Thái Bảo | 2A202603638 | Infra & Sweep Lead | Host Qwen3-VL-4B bằng `src/Colab_Host_Qwen3_VL_4B_T4.ipynb`, chia sẻ endpoint; chạy probe, chốt quy ước trong `converter.py`; `find_sweet_spot` và Bước 4 (`token_sweep.csv`) |
-| 2 | Nguyễn Nghiêm Khánh Tiệp | 2A202603863 | Data & Probe Lead | Gom ảnh BYOD, che PII, gán nhãn `gold.jsonl` (Bước 1); `src/lab25/geometry.py` (kể cả `wilson_ci`); `probe.py`, `converter.py` (Bước 3); viết `enforce_consistency` và `overlay.py` |
+| 2 | Nguyễn Nghiêm Khánh Tiệp | 2A202603863 | Data & Probe Lead | Gom ảnh BYOD, che PII, gán nhãn `gold.jsonl` (Bước 1); `src/lab25/geometry.py` (kể cả `wilson_ci`); `probe.py`, `converter.py` (Bước 3); viết `enforce_consistency`, `overlay.py` và các hàm bonus trong `src/lab25/bonus.py` |
 | 3 | Nguyễn Trần Anh Khôi | 2A202603422 | Core Pipeline Lead | Chạy main + overlay (Bước 5–6, `predictions_main.jsonl`, `overlays/`); kiểm tra kết quả `enforce_consistency`; mục 7 report (ca chữ viết tay) |
 | 4 | Nguyễn Đức Minh | 2A202603765 | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT`; abstention & injection (Bước 7, `predictions_stress.jsonl`); các mục còn lại của report; rà soát trước khi nộp |
 
