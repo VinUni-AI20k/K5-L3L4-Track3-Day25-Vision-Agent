@@ -21,8 +21,36 @@ def convert_with(raw_box, img_w: int, img_h: int, scale: str, order: str) -> lis
     order: "xyxy" ([x1,y1,x2,y2]) | "yxyx" ([y1,x1,y2,x2])
     Kết quả: sắp xếp lại để min < max, clip vào [0, 1000], làm tròn 1 chữ số thập phân.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: convert_with")
+    if scale not in SCALES:
+        raise ValueError(f"scale không hợp lệ: {scale!r}")
+    if order not in ORDERS:
+        raise ValueError(f"order không hợp lệ: {order!r}")
+    if not isinstance(raw_box, (list, tuple)) or len(raw_box) != 4:
+        raise ValueError("raw_box phải có đúng 4 số")
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in raw_box):
+        raise ValueError("raw_box phải chứa số, không phải bool")
+    values = [float(v) for v in raw_box]
+    if not all(v == v and abs(v) != float("inf") for v in values):
+        raise ValueError("raw_box phải chứa số hữu hạn")
+    if order == "yxyx":
+        y1, x1, y2, x2 = values
+        values = [x1, y1, x2, y2]
+    if scale == "relative01":
+        values = [v * 1000 for v in values]
+    elif scale == "absolute_pixels":
+        if (isinstance(img_w, bool) or isinstance(img_h, bool)
+                or not isinstance(img_w, (int, float)) or not isinstance(img_h, (int, float))
+                or img_w <= 0 or img_h <= 0):
+            raise ValueError("img_w và img_h phải là số dương")
+        values = [values[0] * 1000 / img_w, values[1] * 1000 / img_h,
+                  values[2] * 1000 / img_w, values[3] * 1000 / img_h]
+    x1, y1, x2, y2 = values
+    return [
+        round(min(1000.0, max(0.0, min(x1, x2))), 1),
+        round(min(1000.0, max(0.0, min(y1, y2))), 1),
+        round(min(1000.0, max(0.0, max(x1, x2))), 1),
+        round(min(1000.0, max(0.0, max(y1, y2))), 1),
+    ]
 
 
 def infer_convention(samples: list[dict]) -> dict:
@@ -33,8 +61,26 @@ def infer_convention(samples: list[dict]) -> dict:
     Trả về: {"inferred_scale", "inferred_order", "mean_iou", "hypotheses": [{scale, order, mean_iou}, ...]}
     Tie-break: ưu tiên thứ tự trong SCALES rồi ORDERS (norm1000/xyxy trước).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: infer_convention")
+    hypotheses = []
+    valid_samples = [sample for sample in samples if sample.get("raw_box") is not None]
+    for scale in SCALES:
+        for order in ORDERS:
+            scores = []
+            for sample in valid_samples:
+                converted = convert_with(sample["raw_box"], sample["img_w"], sample["img_h"], scale, order)
+                scores.append(iou(converted, sample["gold_box_norm1000"]))
+            hypotheses.append({
+                "scale": scale,
+                "order": order,
+                "mean_iou": round(sum(scores) / len(scores), 4) if scores else 0.0,
+            })
+    best = max(hypotheses, key=lambda item: item["mean_iou"])
+    return {
+        "inferred_scale": best["scale"],
+        "inferred_order": best["order"],
+        "mean_iou": best["mean_iou"],
+        "hypotheses": hypotheses,
+    }
 
 
 def run_probe(client, submission: str | Path, converter) -> dict:

@@ -1,7 +1,7 @@
 # TEAM — Lab 25 Vision Agent
 
-- **Tên nhóm:** hihihahahuhu
-- **Level/lớp:** L3A
+- **Tên nhóm:** hihihahahuhu (khớp `group_name` trong `submission/group_info.json`)
+- **Level/lớp:** K5-L3A
 - **Link repo nhóm:** https://github.com/harveybui888-max/K5-L3A-Track3-Day25-hihihahahuhu-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
@@ -26,9 +26,9 @@ INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
 
 Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
 
-## HoVaTen-MSSV
+## BuiQuangHuy-2A202603469
 
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Vai trò: Data & Probe Lead
+- Phần đã làm (file / commit): `submission/images/`, `submission/gold.jsonl`, `src/lab25/geometry.py`, `src/lab25/probe.py`
+- Điều đã hiểu được: Quy ước box 0–1000, kiểm tra IoU/box, suy luận convention bằng dữ liệu probe thay vì đoán.
+- Khó khăn và cách xử lý: Chưa có endpoint model nên giữ converter chưa xác định cho đến khi N2 chạy probe và trả trace.
