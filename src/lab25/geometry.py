@@ -30,8 +30,25 @@ def box_errors(box) -> list[str]:
       * 0 <= xmin < xmax <= 1000 và 0 <= ymin < ymax <= 1000
       * BOX_AREA_MIN < area_ratio < BOX_AREA_MAX
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: box_errors")
+    if not isinstance(box, (list, tuple)) or len(box) != 4:
+        return ["box must contain exactly four coordinates"]
+    if any(not isinstance(value, (int, float)) or isinstance(value, bool) for value in box):
+        return ["box coordinates must be int or float, not bool"]
+    if any(isinstance(value, float) and math.isnan(value) for value in box):
+        return ["box coordinates must not be NaN"]
+
+    xmin, ymin, xmax, ymax = box
+    errors = []
+    if not 0 <= xmin < xmax <= 1000:
+        errors.append("box must satisfy 0 <= xmin < xmax <= 1000")
+    if not 0 <= ymin < ymax <= 1000:
+        errors.append("box must satisfy 0 <= ymin < ymax <= 1000")
+    if errors:
+        return errors
+
+    if not BOX_AREA_MIN < box_area_ratio(box) < BOX_AREA_MAX:
+        errors.append(f"box area ratio must be strictly between {BOX_AREA_MIN} and {BOX_AREA_MAX}")
+    return errors
 
 
 def prediction_errors(pred: dict) -> list[str]:
