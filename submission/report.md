@@ -1,6 +1,6 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
+**Nhóm:** LEO7  
 **Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
@@ -12,10 +12,9 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Nguyễn Đức Hải | 2A202603899 | Infra & Sweep Lead | Trưởng nhóm; host Qwen3-VL trên Colab T4 + ngrok; `sweep.find_sweet_spot`, chạy sweep → `token_sweep.csv`; (phần Stress/QA) viết `DEFENDED_SYSTEM_PROMPT`, chạy stress; report mục 0, 3, 6, 8; checklist nộp bài |
+| Lê Bá Nguyên | 2A202604100 | Data & Probe Lead | Gom 13 ảnh BYOD, che PII, gán nhãn `gold.jsonl`; `probe.convert_with`, `probe.infer_convention`, `converter.py`, chạy probe; (phần Stress/QA) rà soát gold/ảnh/SHA; report mục 1, 2, 5 |
+| Nguyễn Long Vũ | 2A202603842 | Core Pipeline Lead | `geometry.py` (iou, box_errors, prediction_errors, wilson_ci); `enforce_consistency`, `overlay.py`; chạy main + overlays; (phần Stress/QA) chạy pytest, đối chiếu metrics; report mục 4, 7 |
 
 ## 1. Dataset (BYOD)
 
