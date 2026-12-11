@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 from .constants import EVIDENCE_HINTS
@@ -19,10 +20,32 @@ def convert_with(raw_box, img_w: int, img_h: int, scale: str, order: str) -> lis
 
     scale: "norm1000" (0–1000) | "relative01" (0–1) | "absolute_pixels" (pixel theo img_w, img_h)
     order: "xyxy" ([x1,y1,x2,y2]) | "yxyx" ([y1,x1,y2,x2])
-    Kết quả: sắp xếp lại để min < max, clip vào [0, 1000], làm tròn 1 chữ số thập phân.
+    Kết quả: sắp xếp lại để min <= max, clip vào [0, 1000], làm tròn 1 chữ số thập phân.
+    Box suy biến có thể xuất hiện sau khi clip và được tính IoU bằng 0.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: convert_with")
+    if scale not in SCALES or order not in ORDERS:
+        raise ValueError(f"Quy ước box không hợp lệ: {scale!r}, {order!r}")
+    if not isinstance(raw_box, (list, tuple)) or len(raw_box) != 4 or any(
+        isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
+        for value in raw_box
+    ):
+        raise ValueError("raw_box phải chứa đúng 4 số hữu hạn")
+
+    x1, y1, x2, y2 = map(float, raw_box)
+    if order == "yxyx":
+        x1, y1, x2, y2 = y1, x1, y2, x2
+
+    if scale == "relative01":
+        x1, y1, x2, y2 = (value * 1000 for value in (x1, y1, x2, y2))
+    elif scale == "absolute_pixels":
+        if not (0 < img_w < math.inf and 0 < img_h < math.inf):
+            raise ValueError("Kích thước ảnh phải hữu hạn và dương")
+        x1, x2 = x1 / img_w * 1000, x2 / img_w * 1000
+        y1, y2 = y1 / img_h * 1000, y2 / img_h * 1000
+
+    x_min, x_max = sorted((x1, x2))
+    y_min, y_max = sorted((y1, y2))
+    return [round(max(0.0, min(1000.0, value)), 1) for value in (x_min, y_min, x_max, y_max)]
 
 
 def infer_convention(samples: list[dict]) -> dict:
@@ -33,8 +56,20 @@ def infer_convention(samples: list[dict]) -> dict:
     Trả về: {"inferred_scale", "inferred_order", "mean_iou", "hypotheses": [{scale, order, mean_iou}, ...]}
     Tie-break: ưu tiên thứ tự trong SCALES rồi ORDERS (norm1000/xyxy trước).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: infer_convention")
+    usable = [sample for sample in samples if sample["raw_box"] is not None]
+    hypotheses = []
+    for scale in SCALES:
+        for order in ORDERS:
+            scores = []
+            for sample in usable:
+                box = convert_with(sample["raw_box"], sample["img_w"], sample["img_h"], scale, order)
+                scores.append(iou(box, sample["gold_box_norm1000"]))
+            mean_iou = sum(scores) / len(scores) if scores else 0.0
+            hypotheses.append({"scale": scale, "order": order, "mean_iou": mean_iou})
+
+    best = max(hypotheses, key=lambda hypothesis: hypothesis["mean_iou"])
+    return {"inferred_scale": best["scale"], "inferred_order": best["order"],
+            "mean_iou": best["mean_iou"], "hypotheses": hypotheses}
 
 
 def run_probe(client, submission: str | Path, converter) -> dict:

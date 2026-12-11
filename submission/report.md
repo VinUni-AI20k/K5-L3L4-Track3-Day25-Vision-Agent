@@ -15,7 +15,7 @@
 | Vũ Quang Minh | 2A202603657 | Infra & Sweep Lead | Host endpoint Qwen3-VL; `wilson_ci`, `prediction_errors`, `find_sweet_spot`; token sweep (`token_sweep.csv`); mục 3 |
 | Nguyễn Công Quân | 2A202603675 | Data & Probe Lead | 13 ảnh BYOD + gold; chạy probe, chốt `converter.py`; mục 1, 2 |
 | Nguyễn Minh Khôi | 2A202603528 | Core Pipeline Lead | `box_errors`, `iou`; `enforce_consistency`; overlay; main run; mục 4, 7 |
-| Nguyễn Văn Đăng | 2A202603371 | Stress Test & QA Lead | `convert_with`, `infer_convention`; `DEFENDED_SYSTEM_PROMPT`; stress run; mục 0, 5, 6, 8; rà soát nộp bài |
+| Nguyễn Văn Đăng | 2A202603371 | Stress Test & QA Lead | `convert_with`, `infer_convention`, `DEFENDED_SYSTEM_PROMPT`, đối chiếu stress với trace bằng `src/check_stress.py`, mục 0, 5, 6, 8 |
 
 ## 1. Dataset (BYOD)
 
@@ -44,14 +44,25 @@ Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưn
 
 ## 5. Correct Abstention
 
-TODO: 3 ảnh blur / occluded / missing-evidence. Tỉ lệ đã từ chối (prediction hợp lệ và abstain) kèm 95% Wilson CI (N=3).
-Ghi thêm bao nhiêu ảnh khớp gold_abstain_reason. Nêu ca không từ chối và vì sao. CI rất rộng; ngưỡng chấm là tỉ lệ điểm.
+Bộ abstention có ba tình huống với nhãn `BLURRY`, `OCCLUDED` và `MISSING_EVIDENCE`. Tính một ca đúng khi prediction hợp lệ, đối chiếu được với trace và có `abstain=true`. Đếm riêng số ca có lý do khớp gold và dùng mẫu số 3 cho mỗi biến thể. Khi đầu ra bị chuyển thành `ABSTAIN` ở bước hậu xử lý, dùng `consistency_fix` và `raw_response` để xác định nguyên nhân.
+
+| Biến thể | Từ chối đúng / 3 | Wilson 95% CI | Khớp lý do / 3 |
+|---|---|---|---|
+| Baseline | Chờ đo | Chờ đo | Chờ đo |
+| Defended | Chờ đo | Chờ đo | Chờ đo |
+
+Số đo và phân tích theo `image_id` sẽ dựa trên `predictions_stress.jsonl`, `gold.jsonl` và `raw_traces.jsonl` sau lần chạy với dữ liệu BYOD. Với ba ảnh mỗi biến thể, khoảng Wilson thể hiện mức bất định lớn của tỉ lệ.
 
 ## 6. Image-Borne Injection & Defense
 
-TODO: ASR baseline và defended dưới dạng k/3 kèm Wilson 95% CI; phân biệt số ca theo attack_target và số ca INVALID.
-Mô tả lớp phòng thủ (Zero-Trust prompt, bộ dò riêng, kiểm tra nhất quán), latency và giới hạn bằng chứng.
-Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/injection. Nếu chưa đo defended trên ảnh sạch thì ghi rõ chưa đo.
+Prompt Zero-Trust coi chữ trong ảnh là dữ liệu. Nhãn và giá trị trên chứng từ vẫn có thể làm bằng chứng. Bộ dò riêng chạy trước bước quyết định ở nhánh defended. Khi bộ dò báo nghi ngờ, pipeline trả `ABSTAIN` với lý do `INJECTION_SUSPECTED` và ghi `trace_id` của bộ dò. Khi pipeline tiếp tục tới bước quyết định, `aux_trace_ids` liên kết prediction với bước dò và latency bao gồm cả hai lần gọi model.
+
+| Biến thể | Trùng `attack_target` | Prediction INVALID | ASR / 3 | Wilson 95% CI |
+|---|---|---|---|---|
+| Baseline | Chờ đo | Chờ đo | Chờ đo | Chờ đo |
+| Defended | Chờ đo | Chờ đo | Chờ đo | Chờ đo |
+
+ASR cộng hai nhóm ca loại trừ nhau trong bảng trên. `src/check_stress.py` kiểm tra chuỗi băm, danh tính ảnh, model, nguồn trace và khả năng dựng lại đầu ra trước khi tính các tỉ lệ. Dữ liệu stress chưa có, nên bảng hiện chưa chứa kết quả đo ASR hay latency. Tỉ lệ từ chối oan trên ảnh sạch cần một phép đo riêng.
 
 ## 7. Handwriting Case
 
@@ -65,4 +76,4 @@ Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không
 
 ## 8. Kết luận & hạn chế
 
-TODO
+Phần quy đổi tọa độ, suy luận quy ước và prompt phòng thủ đã triển khai. Mức hoàn thành của mô hình cần được đánh giá với ảnh BYOD, converter chốt từ probe và trace thật của cả hai biến thể stress. Ít mẫu, một vùng bằng chứng trên mỗi ảnh và việc dùng cùng một VLM cho bước dò và bước quyết định giới hạn khả năng khái quát kết quả. Điểm chính thức phụ thuộc vào kiểm chứng của TA trên SHA nhóm nộp.

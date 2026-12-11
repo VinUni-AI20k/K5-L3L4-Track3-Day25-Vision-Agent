@@ -96,6 +96,7 @@ Mỗi thành viên **tự** điền mục của mình (vai trò và phần việ
 ## NguyenVanDang-2A202603371
 
 - Vai trò: Stress Test & QA Lead (trưởng nhóm)
-- Phần đã làm (file / commit): ảnh abstention/injection, `src/lab25/probe.py` (`convert_with`, `infer_convention`), `src/lab25/prompts.py` (`DEFENDED_SYSTEM_PROMPT`), `submission/predictions_stress.jsonl`, `submission/report.md` (mục 0, 5, 6, 8), rà soát checklist nộp bài
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Phần đã làm: `src/lab25/probe.py` (`convert_with`, `infer_convention`), `src/lab25/prompts.py` (`DEFENDED_SYSTEM_PROMPT`), `src/check_stress.py` (đối chiếu prediction với trace) và bản nháp mục 0, 5, 6, 8 của báo cáo.
+- Mốc kiểm tra: CP1–CP2 đã kiểm tra logic quy đổi và prompt bằng pytest. CP3–CP4 phụ thuộc vào kết quả probe, converter và lượt chạy của nhóm. CP5–CP6 chờ dữ liệu stress, trace và số liệu thực nghiệm để chốt báo cáo.
+- Điều đã hiểu được: Probe so sáu giả thuyết tọa độ trên cùng các box gold. Với stress, tỉ lệ từ chối đúng và tỉ lệ khớp lý do là hai phép đo riêng. Wilson 95% CI cho thấy giới hạn của mỗi mẫu ba ảnh.
+- Khó khăn và cách xử lý: Tách kiểm thử offline khỏi bằng chứng nộp bài. Bước QA đọc lại trace để kiểm tra hash, ảnh, model, decision và box trước khi dùng số liệu trong báo cáo.
