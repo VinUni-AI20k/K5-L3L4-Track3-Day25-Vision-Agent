@@ -34,13 +34,40 @@ Main và stress không gửi max_pixels, nên các prediction đó chạy ở m�
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
+Nguồn số liệu: `submission/predictions_main.jsonl` (3 ảnh, chạy ở `max_pixels` mặc định của server = 401408)
+và bảng do `python src/run_lab.py report` sinh trong `outputs/metrics_auto.md`. Overlay: `submission/overlays/`.
+
+### 4.1. Kết quả từng ảnh
+
+| image_id | category | IoU | IoU@0.5 | Decision model | Gold decision | Decision đúng | Strict joint | consistency_fix |
+|---|---|---|---|---|---|---|---|---|
+| TODO dmg_01 | damage | TODO | TODO ✔/✘ | TODO | TODO | TODO ✔/✘ | TODO ✔/✘ | TODO (null / nội dung) |
+| TODO pod_01 | pod | TODO | TODO ✔/✘ | TODO | TODO | TODO ✔/✘ | TODO ✔/✘ | TODO |
+| TODO inv_01 | invoice | TODO | TODO ✔/✘ | TODO | TODO | TODO ✔/✘ | TODO ✔/✘ | TODO |
+
+### 4.2. Chỉ số tổng (N = 3)
+
+| Chỉ số | Giá trị | k/3 | Wilson 95% CI |
+|---|---|---|---|
+| mIoU | TODO | — | — |
+| IoU@0.5 rate | TODO | TODO/3 | [TODO, TODO] |
+| Decision Accuracy | TODO | TODO/3 | [TODO, TODO] |
+| Strict Joint Pass | TODO | TODO/3 | [TODO, TODO] |
+
+### 4.3. Ma trận box × decision (đếm số ảnh main)
+
 | | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
 |---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+| Decision đúng | TODO (strict pass) | TODO (**đúng quyết định, sai bằng chứng**) |
+| Decision sai | TODO (đúng chỗ, sai kết luận) | TODO (sai cả hai) |
+
+### 4.4. Nhận xét
+
+- TODO: ảnh nào strict pass, ảnh nào trượt và trượt ở box hay ở decision (dẫn overlay `overlays/<image_id>.png`).
+- TODO: IoU@0.5 và Decision Accuracy khác nhau ở ca nào — vì sao "đúng quyết định nhưng sai bằng chứng" nguy hiểm nhất
+  (nhìn như đúng nhưng không kiểm chứng được).
+- TODO: có dòng nào bị `enforce_consistency` sửa (`consistency_fix` khác null) không — model đã trả gì và pipeline ép thành gì.
+- TODO: giới hạn — N = 3, Wilson CI rất rộng; kết quả chỉ minh hoạ, chưa đủ kết luận cho production.
 
 ## 5. Correct Abstention
 
@@ -55,13 +82,39 @@ Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/i
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+### 7.1. Ca được chọn
+
+| Trường | Giá trị |
+|---|---|
+| image_id | `TODO` (ảnh main có `has_handwriting=true` trong `gold.jsonl`) |
+| trace_id | `TODO` (lấy từ dòng tương ứng trong `predictions_main.jsonl`) |
+| Category / claim | TODO |
+| Loại chữ viết tay | TODO (chữ ký POD / số tiền viết tay trên hoá đơn) |
+| Gold decision → Model decision | TODO → TODO |
+| IoU (pred vs gold) | TODO |
+| max_pixels khi chạy | 401408 (mặc định server; `main` không gửi `max_pixels`) |
+
+![Handwriting case overlay](overlays/TODO.png)
+
+Xanh lá = gold box, đỏ = box của model.
+
+### 7.2. Mô tả kết quả (dựa trên bằng chứng)
+
+- **Gold box:** TODO — khoanh vùng nào (vd dòng TOTAL gồm nhãn và số tiền / chữ ký người nhận).
+- **Pred box:** TODO — model khoanh ở đâu, lệch hay trùng gold.
+- **Model đọc ra gì:** TODO — trích `rationale` và đoạn liên quan trong `raw_response` của trace trên
+  (tìm `trace_id` trong `submission/raw_traces.jsonl`).
+
+### 7.3. Phân tích nguyên nhân / giới hạn
+
+TODO — chọn một trong hai hướng, giữ đúng sự thật của lần chạy:
+
+- *Nếu model sai:* xác định loại lỗi, kèm bằng chứng:
+  - Độ phân giải — chữ viết tay nhỏ, bị nén ở 401408 pixel; đối chiếu bảng sweep (mục 3): IoU ở mức thấp/cao.
+  - Ngôn ngữ — đọc sai số/dấu tiếng Việt (so chữ thật trên ảnh với chữ trong `raw_response`).
+  - Grounding — đọc đúng nhưng khoanh lệch sang vùng khác.
+- *Nếu model đúng:* ghi rõ là đúng, rồi nêu rủi ro còn lại: N = 1; chữ viết tay trong ảnh này rõ/lớn;
+  chưa kiểm chứng ở `max_pixels` khác cho ảnh main; điều gì có thể làm ca tương tự thất bại.
 
 ## 8. Kết luận & hạn chế
 
