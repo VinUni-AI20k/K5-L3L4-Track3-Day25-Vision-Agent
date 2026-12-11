@@ -12,10 +12,10 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Vũ Quang Minh | 2A202603657 | Infra & Sweep Lead | Host endpoint Qwen3-VL; `wilson_ci`, `prediction_errors`, `find_sweet_spot`; token sweep (`token_sweep.csv`); mục 3 |
+| Nguyễn Công Quân | 2A202603675 | Data & Probe Lead | 13 ảnh BYOD + gold; chạy probe, chốt `converter.py`; mục 1, 2 |
+| Nguyễn Minh Khôi | 2A202603528 | Core Pipeline Lead | `box_errors`, `iou`; `enforce_consistency`; overlay; main run; mục 4, 7 |
+| Nguyễn Văn Đăng | 2A202603371 | Stress Test & QA Lead | `convert_with`, `infer_convention`; `DEFENDED_SYSTEM_PROMPT`; stress run; mục 0, 5, 6, 8; rà soát nộp bài |
 
 ## 1. Dataset (BYOD)
 
