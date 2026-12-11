@@ -1,6 +1,6 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
+**Nhóm:** NhomBaKhi (khớp `group_name` trong group_info.json)  
 **Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
@@ -12,10 +12,10 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Nguyễn Văn Lâm | 2A202604115 | Infra & Sweep Lead | Host Colab Qwen3-VL-4B (ngrok), chạy Token-Budget Sweep (`token_sweep.csv`) |
+| Nguyễn Trọng Khiêm | 2A202604109 | Data & Probe Lead | Chuẩn bị 13 ảnh BYOD, gán `gold.jsonl`, viết `geometry.py`, Convention Probe (`converter.py`) |
+| Nguyễn Duy Hưng | 2A202604110 | Core Pipeline Lead | Viết `enforce_consistency` & `overlay.py`, chạy `main`/`overlays`, phân tích ca chữ viết tay (mục 7) |
+| Vũ Lương Duy | 2A202603945 | Stress Test & QA Lead | Viết `DEFENDED_SYSTEM_PROMPT`, chạy `stress`, tổng hợp `report.md` & QA trước nộp |
 
 ## 1. Dataset (BYOD)
 
