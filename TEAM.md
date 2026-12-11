@@ -96,6 +96,7 @@ Mỗi thành viên **tự** điền mục của mình (vai trò và phần việ
 ## NguyenVanDang-2A202603371
 
 - Vai trò: Stress Test & QA Lead (trưởng nhóm)
-- Phần đã làm (file / commit): ảnh abstention/injection, `src/lab25/probe.py` (`convert_with`, `infer_convention`), `src/lab25/prompts.py` (`DEFENDED_SYSTEM_PROMPT`), `submission/predictions_stress.jsonl`, `submission/report.md` (mục 0, 5, 6, 8), rà soát checklist nộp bài
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Phần đã làm: `src/lab25/probe.py` (`convert_with`, `infer_convention`), `src/lab25/prompts.py` (`DEFENDED_SYSTEM_PROMPT`), `src/check_stress.py` (đối chiếu prediction với trace), bộ ba ca abstention tham khảo có ghi nguồn và bản báo cáo nhóm để rà soát.
+- Mốc kiểm tra: Đã kiểm tra logic quy đổi, prompt và pipeline tích hợp bằng pytest. Hiệu chuẩn kỹ thuật trên endpoint thật cho `norm1000 / xyxy`. CP2 cần xác nhận quy ước trên ảnh BYOD trước khi chốt converter. CP3–CP6 chờ dữ liệu, lượt chạy chính thức và trace để chốt báo cáo.
+- Điều đã hiểu được: Probe so sáu giả thuyết tọa độ trên cùng các box gold. Với stress, tỉ lệ từ chối đúng và tỉ lệ khớp lý do là hai phép đo riêng. Wilson 95% CI cho thấy giới hạn của mỗi mẫu ba ảnh.
+- Khó khăn và cách xử lý: Nhánh defended khớp lý do ở hai trong ba ảnh tham khảo. Với hóa đơn bị che số tiền, phản hồi gốc dùng `MISSING_EVIDENCE` dù nhãn gold là `OCCLUDED`. Tôi đối chiếu quyết định, lý do và kết quả hậu xử lý với trace để ghi rõ sai khác trong báo cáo.

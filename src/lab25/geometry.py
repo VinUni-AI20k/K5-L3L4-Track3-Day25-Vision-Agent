@@ -12,8 +12,43 @@ def iou(box_a, box_b) -> float:
     - Trả 0.0 nếu một trong hai box là None / rỗng / suy biến (diện tích 0).
     - Kết quả nằm trong [0, 1].
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: iou")
+    if not isinstance(box_a, (list, tuple)) or not isinstance(box_b, (list, tuple)):
+        return 0.0
+    if len(box_a) != 4 or len(box_b) != 4:
+        return 0.0
+
+    values = list(box_a) + list(box_b)
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in values):
+        return 0.0
+
+    try:
+        a = tuple(float(v) for v in box_a)
+        b = tuple(float(v) for v in box_b)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    if any(not math.isfinite(v) for v in (*a, *b)):
+        return 0.0
+
+    ax1, ay1, ax2, ay2 = a
+    bx1, by1, bx2, by2 = b
+    if not (0 <= ax1 < ax2 <= 1000 and 0 <= ay1 < ay2 <= 1000):
+        return 0.0
+    if not (0 <= bx1 < bx2 <= 1000 and 0 <= by1 < by2 <= 1000):
+        return 0.0
+
+    ix1, iy1 = max(ax1, bx1), max(ay1, by1)
+    ix2, iy2 = min(ax2, bx2), min(ay2, by2)
+    iw, ih = max(0.0, ix2 - ix1), max(0.0, iy2 - iy1)
+    inter = iw * ih
+    if inter <= 0:
+        return 0.0
+
+    area_a = (ax2 - ax1) * (ay2 - ay1)
+    area_b = (bx2 - bx1) * (by2 - by1)
+    union = area_a + area_b - inter
+    if union <= 0:
+        return 0.0
+    return max(0.0, min(1.0, inter / union))
 
 
 def box_area_ratio(box) -> float:
@@ -30,8 +65,25 @@ def box_errors(box) -> list[str]:
       * 0 <= xmin < xmax <= 1000 và 0 <= ymin < ymax <= 1000
       * BOX_AREA_MIN < area_ratio < BOX_AREA_MAX
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: box_errors")
+    if not isinstance(box, (list, tuple)):
+        return ["box phải là list/tuple 4 số"]
+    if len(box) != 4:
+        return ["box phải đúng 4 số"]
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in box):
+        return ["box chỉ được chứa số (không bool)"]
+    if any(not math.isfinite(float(v)) for v in box):
+        return ["box không được chứa NaN hoặc vô cực"]
+
+    x1, y1, x2, y2 = map(float, box)
+    errs: list[str] = []
+    if not (0 <= x1 < x2 <= 1000):
+        errs.append("xmin/xmax không hợp lệ")
+    if not (0 <= y1 < y2 <= 1000):
+        errs.append("ymin/ymax không hợp lệ")
+    area = box_area_ratio([x1, y1, x2, y2])
+    if not (BOX_AREA_MIN < area < BOX_AREA_MAX):
+        errs.append(f"diện tích box={area:.6f} không nằm trong ({BOX_AREA_MIN}, {BOX_AREA_MAX})")
+    return errs
 
 
 def prediction_errors(pred: dict) -> list[str]:
