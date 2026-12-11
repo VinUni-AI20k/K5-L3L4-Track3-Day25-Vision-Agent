@@ -43,11 +43,56 @@ def prediction_errors(pred: dict) -> list[str]:
                                    box_norm1000 hợp lệ theo box_errors().
     Cũng yêu cầu: image_id (str), category (str), latency_ms > 0, model_name (str).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: prediction_errors")
+    if not isinstance(pred, dict):
+        return ["prediction không phải dict"]
+    errs: list[str] = []
+
+    for key in ("image_id", "category", "model_name"):
+        if not isinstance(pred.get(key), str) or not pred.get(key):
+            errs.append(f"{key} phải là chuỗi không rỗng")
+
+    latency = pred.get("latency_ms")
+    if isinstance(latency, bool) or not isinstance(latency, (int, float)) \
+            or math.isnan(latency) or latency <= 0:
+        errs.append(f"latency_ms phải là số > 0, đang là {latency!r}")
+
+    abstain = pred.get("abstain")
+    decision = pred.get("decision")
+    reason = pred.get("abstain_reason")
+    box = pred.get("box_norm1000")
+
+    if not isinstance(abstain, bool):
+        # "false" (chuỗi) hay 0 không được coi là bool: không suy đoán, báo lỗi luôn.
+        errs.append(f"abstain phải là bool, đang là {abstain!r}")
+        return errs
+
+    if abstain:  # Quy tắc 1
+        if decision != "ABSTAIN":
+            errs.append(f"abstain=true nhưng decision={decision!r} (phải là 'ABSTAIN')")
+        if reason not in ABSTAIN_REASONS:
+            errs.append(f"abstain_reason={reason!r} không thuộc {ABSTAIN_REASONS}")
+        if not (box is None or (isinstance(box, list) and len(box) == 0)):
+            errs.append("abstain=true nhưng vẫn có box_norm1000")
+    else:  # Quy tắc 2
+        if decision not in DECISIONS or decision == "ABSTAIN":
+            errs.append(f"abstain=false nhưng decision={decision!r} (phải là APPROVE/REJECT)")
+        if reason is not None:
+            errs.append(f"abstain=false nhưng abstain_reason={reason!r} (phải là null)")
+        if box is None or (isinstance(box, list) and len(box) == 0):
+            errs.append("abstain=false nhưng thiếu box_norm1000")
+        else:
+            errs.extend(f"box_norm1000: {e}" for e in box_errors(box))
+    return errs
 
 
 def wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """Khoảng tin cậy Wilson score cho tỉ lệ k/n. n == 0 -> (0.0, 1.0)."""
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: wilson_ci")
+    if n <= 0:
+        return (0.0, 1.0)
+    p = k / n
+    z2 = z * z
+    denom = 1.0 + z2 / n
+    center = (p + z2 / (2 * n)) / denom
+    half = z * math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / denom
+    # Kẹp về [0, 1] để khử sai số làm tròn ở hai đầu (k = 0 hoặc k = n).
+    return (max(0.0, center - half), min(1.0, center + half))
