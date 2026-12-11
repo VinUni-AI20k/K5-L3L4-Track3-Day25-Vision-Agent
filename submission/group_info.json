@@ -3,6 +3,7 @@
   "members": [
     {"name": "Trịnh Tuấn Phong", "student_id": "2A202603781", "role": "Infra & Sweep Lead"},
     {"name": "Lý Hà Trân Trân", "student_id": "2A202603968", "role": "Data & Probe Lead"},
-    {"name": "Cung Đức Anh", "student_id": "2A202603814", "role": "Core Pipeline Lead"}
+    {"name": "Cung Đức Anh", "student_id": "2A202603814", "role": "Core Pipeline Lead"},
+    {"name": "Triệu Quốc Khánh", "student_id": "2A202603749", "role": "Stress Test & QA Lead"}
   ]
 }
