@@ -2,7 +2,7 @@
 
 - **Tên nhóm:** Soopi
 - **Level/lớp:** L3A
-- **Link repo nhóm:** https://github.com/tien04-mm/K5-L3A-Track3-Day25-Soopi-VisionAgent
+- **Link repo nhóm:** https://github.com/tiennguyen0606/K5-L3A-Track3-Day25-Soopi-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
 > Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
