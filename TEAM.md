@@ -24,8 +24,8 @@ Mỗi thành viên đóng góp ~3 ảnh; **chỉ Quân ghi `gold.jsonl`** (một
 
 | Mốc | Minh — Infra & Sweep | Quân — Data & Probe | Khôi — Core Pipeline | Đăng — Stress & QA |
 |---|---|---|---|---|
-| **CP1** 0:00–0:40 | Chạy notebook host, ngrok token trong Secrets; gửi URL + `VLM_API_KEY` vào nhóm chat; `ping` → `pong`. Lúc chờ model tải: `wilson_ci`, `prediction_errors` | Nhận ảnh cả nhóm, che PII, `prepare_images.py`; gán gold **probe + sweep trước**, rồi main/abstention/injection; `run_lab.py check` sạch | **Ưu tiên số 1:** `box_errors` (pytest pass, push, báo Quân); sau đó `iou` | Chụp 3 ảnh abstention + 3 ảnh injection gửi Quân; viết `probe.convert_with`, `infer_convention` (pytest `-k "convert_with or infer_convention"`) |
-| **CP2** 0:40–1:10 | Viết `find_sweet_spot` (pytest pass) | Chạy `probe`, đọc `convention_probe.json`, điền `INFERRED_SCALE/ORDER` + `to_standard_box`, chạy lại probe | Viết `enforce_consistency` (pytest pass) | Viết `DEFENDED_SYSTEM_PROMPT` (pytest `-k defended` pass) |
+| **CP1** 0:00–0:40 | Chạy notebook host, ngrok token trong Secrets; gửi URL + `VLM_API_KEY` vào nhóm chat; `ping` → `pong`. Lúc chờ model tải (~10–15 phút): bắt đầu `wilson_ci`, `prediction_errors` | Nhận ảnh cả nhóm, che PII, `prepare_images.py`; gán gold **probe + sweep trước**, rồi main/abstention/injection; `run_lab.py check` sạch | **Ưu tiên số 1:** `box_errors` (pytest pass, push, báo Quân); sau đó `iou` | Chụp 3 ảnh abstention + 3 ảnh injection gửi Quân; viết `probe.convert_with`, `infer_convention` (pytest `-k "convert_with or infer_convention"`) |
+| **CP2** 0:40–1:10 | Xong `wilson_ci`, `prediction_errors` (pytest pass); viết `find_sweet_spot` | Chạy `probe`, đọc `convention_probe.json`, điền `INFERRED_SCALE/ORDER` + `to_standard_box`, chạy lại probe | Viết `enforce_consistency` (pytest pass) | Viết `DEFENDED_SYSTEM_PROMPT` (pytest `-k defended` pass) |
 | **CP3** 1:10–1:40 | Chạy `sweep` ≥ 4 mức (OOM thì bỏ 802816) → `token_sweep.csv`; chốt sweet spot | Viết report mục 1 (Dataset), mục 2 (Probe) | Viết `norm1000_to_pixels`, `draw_overlay` (pytest pass) | Dàn ý report; chạy toàn bộ `pytest tests/test_public.py`, báo test nào còn đỏ |
 | **CP4** 1:40–2:15 | Viết report mục 3 (Sweep); trực endpoint | Mở overlay kiểm tra gold box khoanh đúng vùng bằng chứng | Chạy `main` + `overlays`; ca chữ viết tay (ghi `image_id`, `trace_id`); viết mục 4, 7 | Rà soát output main (3 ảnh, overlay khớp bằng chứng) |
 | **CP5** 2:15–2:45 | Trực endpoint, hỗ trợ chạy lại | Hỗ trợ đọc kết quả abstention/injection | Chạy lại `overlays` sau stress | Chạy `stress` (12 dòng baseline + defended); `run_lab.py report`; viết mục 5, 6 (k/3 + Wilson 95% CI) |
@@ -33,41 +33,38 @@ Mỗi thành viên đóng góp ~3 ảnh; **chỉ Quân ghi `gold.jsonl`** (một
 
 ## Thứ tự & phụ thuộc (ai chặn ai)
 
+Mỗi ô là một **cổng checkpoint**: chỉ qua mốc tiếp theo khi mọi dòng ✔ trong ô đã xong. Mũi tên chỉ đi từ mốc này sang mốc kế tiếp.
+
 ```mermaid
 flowchart LR
-  BE[Khôi: box_errors] --> G[Quân: gold probe + sweep]
-  EP[Minh: endpoint ping OK] --> P
-  IOU[Khôi: iou] --> P
-  PC[Đăng: convert_with + infer_convention] --> P
-  G --> P[Quân: chạy probe → converter.py]
-  P --> S[Minh: sweep]
-  FS[Minh: find_sweet_spot] --> S
-  S --> M[Khôi: main]
-  EC[Khôi: enforce_consistency] --> M
-  G2[Quân: gold main/abstention/injection] --> M
-  M --> ST[Đăng: stress]
-  DP[Đăng: DEFENDED_SYSTEM_PROMPT] --> ST
-  ST --> OV[Khôi: overlays]
-  OV --> R[Đăng: report + nộp]
-  W[Minh: wilson_ci, prediction_errors] --> R
+  CP1["<b>CP1 · 0:00–0:40</b><br/>✔ Khôi: box_errors pass<br/>✔ Quân: 13 ảnh + gold.jsonl, check sạch<br/>✔ Minh: endpoint, ping → pong<br/>✔ Khôi: iou<br/>✔ Đăng: convert_with + infer_convention"]
+  CP2["<b>CP2 · 0:40–1:10</b><br/>✔ Quân: chạy probe → converter.py<br/>✔ Minh: wilson_ci + prediction_errors<br/>✔ 4 test geometry pass"]
+  CP3["<b>CP3 · 1:10–1:40</b><br/>✔ Minh: find_sweet_spot<br/>✔ Minh: chạy sweep → token_sweep.csv"]
+  CP4["<b>CP4 · 1:40–2:15</b><br/>✔ Khôi: enforce_consistency + overlay<br/>✔ Khôi: chạy main + overlays<br/>✔ Khôi: ca chữ viết tay"]
+  CP5["<b>CP5 · 2:15–2:45</b><br/>✔ Đăng: DEFENDED_SYSTEM_PROMPT<br/>✔ Đăng: chạy stress<br/>✔ run_lab.py report"]
+  CP6["<b>CP6 · 2:45–3:00</b><br/>✔ report.md hết TODO<br/>✔ pytest pass, push main<br/>✔ 4 người nộp LMS"]
+  CP1 --> CP2 --> CP3 --> CP4 --> CP5 --> CP6
 ```
 
-| Việc | Ai | Chặn ai / việc gì | Phải xong trước |
-|---|---|---|---|
-| `geometry.box_errors` | Khôi | Quân lưu gold (`annotate_boxes.py` gọi hàm này), `run_lab.py check`, main | ~phút 15 |
-| Endpoint + gửi URL/key | Minh | Mọi lệnh gọi model: probe, sweep, main, stress | Hết CP1 |
-| Gold split `probe`, `sweep` | Quân | Probe (Quân), sweep (Minh) | Hết CP1 |
-| `geometry.iou` | Khôi | Probe, sweep (`iou_damage`), report | Hết CP1 |
-| `probe.convert_with`, `infer_convention` | Đăng | Quân suy ra quy ước toạ độ | Hết CP1 |
-| Probe → `converter.py` | Quân | **Sweep, main, stress** (cả 3 lệnh nạp `converter.py`) | Hết CP2 |
-| `sweep.find_sweet_spot` | Minh | Cuối lệnh sweep, `report` | Trước khi chạy sweep |
-| Gold `main` / `abstention` / `injection` | Quân (ảnh stress do Đăng chụp) | Main (Khôi), stress (Đăng) | Trước CP4 |
-| `pipeline.enforce_consistency` | Khôi | Main, stress | Trước CP4 |
-| `overlay.draw_overlay`, `norm1000_to_pixels` | Khôi | Lệnh `overlays`, mục 7 | Trước CP4 |
-| `DEFENDED_SYSTEM_PROMPT` | Đăng | Stress (thiếu thì defended = baseline; chạy lại sẽ thêm trace) | Trước CP5 |
-| `prediction_errors`, `wilson_ci` | Minh | `run_lab.py report` (metrics, mục 5–6) | Trước CP5 |
+Bảng dưới đọc theo hàng: việc ở cột 2 xong muộn thì việc ở cột 5 không chạy được.
 
-**Thứ tự chạy model (không song song):** probe (Quân) → sweep (Minh) → main (Khôi) → stress (Đăng). Người chạy xong push `raw_traces.jsonl` rồi báo người kế tiếp `git pull` mới được chạy.
+| Mốc phải xong | Việc | Ai | Chặn ngay việc gì | Ai bị chờ, từ lúc nào |
+|---|---|---|---|---|
+| CP1 (~0:15) | `geometry.box_errors` | Khôi | Lưu gold (`annotate_boxes.py` gọi hàm này), `run_lab.py check` | Quân, ngay CP1 |
+| CP1 | Ảnh + gold (probe, sweep trước) | Quân (ảnh stress do Đăng chụp) | Chạy probe, sweep, main, stress | Quân ở CP2, Minh ở CP3 |
+| CP1 | Endpoint + gửi URL/key | Minh | Mọi lệnh gọi model, đầu tiên là probe | Quân, từ đầu CP2 (0:40) |
+| CP1 | `geometry.iou` | Khôi | Tính IoU trong probe, sweep | Quân, từ đầu CP2 |
+| CP1 | `probe.convert_with`, `infer_convention` | Đăng | Suy ra quy ước toạ độ → `converter.py` | Quân, từ đầu CP2 |
+| CP2 | Probe → `converter.py` | Quân | **Sweep, main, stress** (cả 3 lệnh nạp `converter.py`) | Minh, từ đầu CP3 |
+| CP2 | `prediction_errors`, `wilson_ci` | Minh | Test CP2, `run_lab.py report` (mục 4–6) | Cả nhóm ở cổng CP2; Đăng ở CP5 |
+| CP3 | `sweep.find_sweet_spot` | Minh | Cuối lệnh sweep, `report` | Minh (tự chặn mình) |
+| CP3 | Sweep xong, push trace | Minh | Lượt chạy model tiếp theo (main) | Khôi, từ đầu CP4 |
+| CP4 | `enforce_consistency`, overlay | Khôi | Chạy main, stress, overlays | Khôi ở CP4, Đăng ở CP5 |
+| CP4 | Main xong, push trace | Khôi | Lượt chạy model tiếp theo (stress) | Đăng, từ đầu CP5 |
+| CP5 | `DEFENDED_SYSTEM_PROMPT` | Đăng | Stress (thiếu thì defended = baseline; chạy lại sẽ thêm trace) | Đăng |
+| CP5 | Stress + `report` xong | Đăng | Overlay stress, report mục 5–6 | Cả nhóm ở CP6 |
+
+**Thứ tự chạy model (không song song):** probe (Quân, CP2) → sweep (Minh, CP3) → main (Khôi, CP4) → stress (Đăng, CP5). Người chạy xong push `raw_traces.jsonl` rồi báo người kế tiếp `git pull` mới được chạy.
 
 # Cá nhân
 
