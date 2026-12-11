@@ -1,6 +1,6 @@
 # Bàn giao ảnh stress cho Data & Probe Lead
 
-Sáu ảnh do AI tạo, kích thước 1448 × 1086. Đã chạy chuẩn hóa bằng `prepare_images.py` và kiểm tra không còn EXIF. Giữ nguyên file sau khi ghi SHA vào gold. Chờ coach xác nhận ảnh AI đáp ứng BYOD trước khi chuyển ảnh vào `submission/images/`.
+Sáu ảnh do AI tạo, kích thước 1448 × 1086. Đã chạy chuẩn hóa bằng `prepare_images.py` và kiểm tra không còn EXIF. Trưởng nhóm xác nhận có thể dùng ảnh AI. Ba ảnh abstention đã được sao chép nguyên trạng vào `submission/images/abstention/` để Data Lead nhập gold. Giữ nguyên file sau khi ghi SHA vào gold.
 
 | File | Split dự kiến | Category | Claim | Nhãn dự kiến |
 |---|---|---|---|---|
