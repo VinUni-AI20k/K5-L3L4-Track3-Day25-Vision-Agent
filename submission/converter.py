@@ -6,7 +6,7 @@ Script chấm của TA import file này và kiểm tra nó khớp với conventi
 """
 
 # Kết quả thăm dò trên Qwen3-VL-4B (xem convention_probe.json -> inferred_scale / inferred_order)
-INFERRED_SCALE = "norm1000"  # probe: mean IoU 0.4155, cao nhất trong 6 giả thuyết
+INFERRED_SCALE = "norm1000"  # probe: mean IoU 0.5901, cao nhất trong 6 giả thuyết
 INFERRED_ORDER = "xyxy"
 
 
