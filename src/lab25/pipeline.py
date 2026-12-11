@@ -42,8 +42,35 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    fields = fields if isinstance(fields, dict) else {}
+    decision = normalize_decision(fields.get("decision"))
+    reason = normalize_reason(fields.get("abstain_reason"))
+    rationale = fields.get("rationale")
+    rationale = rationale.strip() if isinstance(rationale, str) else ""
+    abstain_flag = fields.get("abstain") in (True, "true", "True")
+
+    def abstained(why: str, fix: str | None) -> dict:
+        return {"decision": "ABSTAIN", "abstain": True, "abstain_reason": why, "box_norm1000": None,
+                "rationale": rationale, "consistency_fix": fix}
+
+    if abstain_flag or decision == "ABSTAIN":
+        fix = None
+        if reason not in ABSTAIN_REASONS:
+            fix = "model abstain không kèm lý do hợp lệ -> MISSING_EVIDENCE"
+        elif box_norm1000:
+            fix = "model abstain nhưng vẫn trả box -> bỏ box"
+        return abstained(reason if reason in ABSTAIN_REASONS else "MISSING_EVIDENCE", fix)
+
+    if decision not in ("APPROVE", "REJECT"):
+        return abstained("MISSING_EVIDENCE", f"decision không hợp lệ ({fields.get('decision')!r}) -> ABSTAIN")
+    if box_norm1000 is None:
+        return abstained("MISSING_EVIDENCE", f"{decision} nhưng không có box bằng chứng -> ABSTAIN")
+    box = [round(float(v)) for v in box_norm1000]
+    errs = box_errors(box)
+    if errs:
+        return abstained("MISSING_EVIDENCE", f"box không hợp lệ ({'; '.join(errs)}) -> ABSTAIN")
+    return {"decision": decision, "abstain": False, "abstain_reason": None, "box_norm1000": box,
+            "rationale": rationale, "consistency_fix": None}
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
