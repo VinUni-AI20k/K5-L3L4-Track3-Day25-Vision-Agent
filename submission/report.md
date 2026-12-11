@@ -24,8 +24,19 @@ TODO: mô tả ngắn 13 ảnh (ai đóng góp, tự chụp hay tự tạo, ản
 
 ## 2. Convention Probe
 
-TODO: raw_box vs gold_box của 3 ảnh probe, bảng mean IoU của các giả thuyết (scale × order),
-kết luận inferred_scale / inferred_order và vì sao.
+| Ảnh | Raw box | Gold box chuẩn 0–1000 | IoU |
+|---|---|---|---:|
+| `probe_damage` | [612, 577, 847, 830] | [598, 569, 851, 848] | 0.8423 |
+| `probe_invoice` | [478, 677, 799, 717] | [477, 677, 820, 720] | 0.8706 |
+| `probe_pod` | [114, 483, 487, 835] | [109, 477, 492, 846] | 0.9290 |
+
+| Thang tọa độ | Mean IoU với xyxy | Mean IoU với yxyx |
+|---|---:|---:|
+| `norm1000` | 0.8806 | 0.2629 |
+| `relative01` | 0.0000 | 0.0000 |
+| `absolute_pixels` | 0.0000 | 0.0000 |
+
+Trên ba ảnh probe, cặp `norm1000` và `xyxy` có mean IoU cao nhất. Vì vậy converter dùng thang 0–1000 theo thứ tự `[xmin, ymin, xmax, ymax]` cho endpoint của nhóm. Các số liệu được lấy từ `convention_probe.json`.
 
 ## 3. Token-Budget Sweep
 
