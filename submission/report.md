@@ -1,6 +1,6 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
+**Nhóm:** hihihahahuhu  
 **Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
@@ -12,10 +12,10 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Đàm Tuấn Linh | 2A202603624 | Infra & Sweep Lead | Host Qwen3-VL-4B trên Colab qua ngrok, máy duy nhất chạy model (probe/sweep/main/stress), `find_sweet_spot`, token sweep, tích hợp và push bản cuối |
+| Bùi Quang Huy | 2A202603469 | Data & Probe Lead | Chuẩn bị 13 ảnh, che PII/xoá EXIF, gán `gold.jsonl`, convention probe và chốt `converter.py` |
+| Nguyễn Minh Đạt | 2A202603582 | Core Pipeline Lead | `geometry.py` (`box_errors`, `iou`, `prediction_errors`, `wilson_ci`), `enforce_consistency`, overlay, phân tích ca chữ viết tay (mục 7) |
+| Hoàng Bảo Nguyên | 2A202603384 | Stress Test & QA Lead | `group_info.json`, `DEFENDED_SYSTEM_PROMPT`, review gold stress, đánh giá abstention/injection, tổng hợp report và QA trước khi nộp |
 
 ## 1. Dataset (BYOD)
 
