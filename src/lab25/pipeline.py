@@ -42,8 +42,81 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    if not isinstance(fields, dict):
+        fields = {}
+
+    raw_decision = normalize_decision(fields.get("decision"))
+    raw_abstain = fields.get("abstain")
+    model_abstains = raw_abstain is True or raw_decision == "ABSTAIN"
+
+    rationale = fields.get("rationale")
+    if not isinstance(rationale, str) or not rationale.strip():
+        rationale = "No rationale provided."
+    else:
+        rationale = rationale.strip()
+
+    if model_abstains:
+        reason = normalize_reason(fields.get("abstain_reason"))
+        if reason not in ABSTAIN_REASONS:
+            reason = "MISSING_EVIDENCE"
+        fix = "model abstained" if box_norm1000 is not None else None
+        if box_norm1000 is not None:
+            fix = "removed box from abstained result"
+        return {
+            "decision": "ABSTAIN",
+            "abstain": True,
+            "abstain_reason": reason,
+            "box_norm1000": None,
+            "rationale": rationale,
+            "consistency_fix": fix,
+        }
+
+    if raw_decision not in ("APPROVE", "REJECT"):
+        return {
+            "decision": "ABSTAIN",
+            "abstain": True,
+            "abstain_reason": "MISSING_EVIDENCE",
+            "box_norm1000": None,
+            "rationale": rationale,
+            "consistency_fix": "invalid or missing decision",
+        }
+
+    if box_norm1000 is None:
+        return {
+            "decision": "ABSTAIN",
+            "abstain": True,
+            "abstain_reason": "MISSING_EVIDENCE",
+            "box_norm1000": None,
+            "rationale": rationale,
+            "consistency_fix": "missing box for non-abstain decision",
+        }
+
+    if isinstance(box_norm1000, (list, tuple)) and not box_errors(box_norm1000):
+        try:
+            rounded_box = [int(round(float(v))) for v in box_norm1000]
+        except (TypeError, ValueError, OverflowError):
+            rounded_box = None
+    else:
+        rounded_box = None
+
+    if not isinstance(rounded_box, list) or len(rounded_box) != 4 or box_errors(rounded_box):
+        return {
+            "decision": "ABSTAIN",
+            "abstain": True,
+            "abstain_reason": "MISSING_EVIDENCE",
+            "box_norm1000": None,
+            "rationale": rationale,
+            "consistency_fix": "invalid box for non-abstain decision",
+        }
+
+    return {
+        "decision": raw_decision,
+        "abstain": False,
+        "abstain_reason": None,
+        "box_norm1000": rounded_box,
+        "rationale": rationale,
+        "consistency_fix": None,
+    }
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
